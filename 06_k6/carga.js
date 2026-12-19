@@ -22,10 +22,12 @@ export const options = {
 
 export default function () {
   const respuesta = http.get('http://127.0.0.1:3035/productos');
+  // Sin respuesta correcta no hay JSON que leer: los checks fallan sin detener la prueba.
+  const productos = respuesta.status === 200 ? respuesta.json() : [];
   check(respuesta, {
     'estado 200': (r) => r.status === 200,
-    'es un arreglo con productos': (r) => Array.isArray(r.json()) && r.json().length > 0,
-    'incluye Cuaderno': (r) => r.json().some((p) => p.nombre === 'Cuaderno'),
+    'es un arreglo con productos': () => Array.isArray(productos) && productos.length > 0,
+    'incluye Cuaderno': () => productos.some((p) => p.nombre === 'Cuaderno'),
   });
   sleep(1); // pausa de un usuario real entre consultas
 }
