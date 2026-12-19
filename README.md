@@ -7,7 +7,7 @@ Pruebas manuales y automatizadas de la tienda de práctica [AcademyBugs](https:/
 ## Equipo y aportes
 | Integrante | Aportes |
 |---|---|
-| Adrián Camilo Aragón Rangel | _Completar: qué hizo y qué explica en el video_ |
+| Adrián Camilo Aragón Rangel | Trabajo individual. Responsable del proyecto, de la entrega y de la sustentación en video. El apoyo de IA se detalla al final de este documento. |
 
 ## Contenido
 | Carpeta | Contenido |
