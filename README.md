@@ -2,9 +2,11 @@
 
 Pruebas funcionales de [AcademyBugs](https://academybugs.com/find-bugs/).
 
+Repositorio: https://github.com/Apolo031/proyecto-qa-academybugs
+
 | Carpeta | Contenido |
 |---|---|
-| `docs/` | Plan y casos de prueba |
+| `docs/` | Plan, casos de prueba e informe |
 | `hallazgos/` | Texto de los 5 hallazgos para GitHub Issues |
 | `tests/` | 8 pruebas de Playwright y su Page Object |
 | `evidencias/` | Una captura por caso y los valores observados |
