@@ -1,0 +1,12 @@
+{
+  "MAN-01_orden_precio": "$15.14 $45.00 $46.00 $77.04 $79.92 $92.94 $107.00 $109.95 $111.00 $117.00 $124.53 $136.12 $169.95 $185.00 $239.95 $275.00 $478.00",
+  "MAN-02_busqueda": "Dark Blue Denim Jeans, Dark Grey Jeans, Faint Washed Denim Blue Jeans",
+  "MAN-03_agregar_carrito": "cantidad 1, subtotal 45",
+  "MAN-04_cantidad_maxima": "aviso \"Please enter a quantity no more than 10.\", sigue en https://academybugs.com/store/dnk-yellow-shoes/, carrito vacío",
+  "MAN-05_eliminar": "carrito vacío",
+  "MAN-06_total": "subtotal 45 envío 7.99 total 152.99",
+  "MAN-07_cantidad": "pedido 3, queda 2, subtotal 90",
+  "MAN-08_moneda": "moneda EUR, precio $45.00",
+  "MAN-09_fabricante": "HTTP 404 https://academybugs.com/stored/extra/dnk/",
+  "MAN-10_hot_item": "https://academybugs.com/anchor-bracelet/ sin contenido tras 15 s: true"
+}

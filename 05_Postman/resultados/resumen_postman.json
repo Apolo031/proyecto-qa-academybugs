@@ -1,0 +1,1554 @@
+{
+  "collection": {
+    "item": [
+      {
+        "id": "0feb2b61-2df4-4826-bf7e-f14085bb3bf7",
+        "name": "API-01 Listar productos",
+        "request": {
+          "description": {
+            "content": "Verifica el listado inicial.",
+            "type": "text/plain"
+          },
+          "url": {
+            "path": [
+              "productos"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "method": "GET"
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "07156ba8-e8ee-4e05-98c7-cef20806a9af",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Código HTTP 200', () => pm.response.to.have.status(200));",
+                "// Límite de 200 ms: la API corre en el mismo equipo y guarda los datos en memoria,",
+                "// sin red ni base de datos. Superarlo indicaría un problema real, no variación normal.",
+                "pm.test('Responde en menos de 200 ms', () => pm.expect(pm.response.responseTime).to.be.below(200));",
+                "pm.test('Devuelve JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                "const datos = pm.response.json();",
+                "pm.test('Es un arreglo con al menos un producto', () => pm.expect(datos).to.be.an('array').that.is.not.empty);",
+                "pm.test('Cada producto tiene id, nombre y precio válidos', () => datos.forEach((p) => {",
+                "  pm.expect(p).to.have.all.keys('id', 'nombre', 'precio');",
+                "  pm.expect(p.id).to.be.a('number');",
+                "  pm.expect(p.nombre).to.be.a('string').and.not.empty;",
+                "  pm.expect(p.precio).to.be.a('number').and.above(0);",
+                "}));",
+                "pm.test('Incluye el producto inicial Cuaderno', () => pm.expect(datos.map((p) => p.nombre)).to.include('Cuaderno'));"
+              ],
+              "_lastExecutionId": "940cfc2f-e8cb-4d7d-ac89-90cada2a8a73"
+            }
+          }
+        ]
+      },
+      {
+        "id": "8a8594a8-19b6-4057-a826-ab8cd6a8a84b",
+        "name": "API-02 Crear producto",
+        "request": {
+          "description": {
+            "content": "Crea un producto ficticio y guarda su ID.",
+            "type": "text/plain"
+          },
+          "url": {
+            "path": [
+              "productos"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"nombre\": \"Lapicero de prueba\",\n  \"precio\": 2500\n}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "f91dd3e5-2f9c-4101-993f-446d345813fc",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Código HTTP 201', () => pm.response.to.have.status(201));",
+                "// Límite de 200 ms: la API corre en el mismo equipo y guarda los datos en memoria,",
+                "// sin red ni base de datos. Superarlo indicaría un problema real, no variación normal.",
+                "pm.test('Responde en menos de 200 ms', () => pm.expect(pm.response.responseTime).to.be.below(200));",
+                "pm.test('Devuelve JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                "const datos = pm.response.json();",
+                "pm.test('Tiene solo id, nombre y precio', () => { pm.expect(datos).to.have.all.keys('id', 'nombre', 'precio'); });",
+                "pm.test('Asigna un ID entero positivo', () => {",
+                "  pm.expect(datos.id % 1).to.eql(0);",
+                "  pm.expect(datos.id).to.be.above(0);",
+                "});",
+                "pm.test('Conserva los datos enviados', () => {",
+                "  pm.expect(datos.nombre).to.eql('Lapicero de prueba');",
+                "  pm.expect(datos.precio).to.eql(2500);",
+                "});",
+                "// Las tres solicitudes siguientes usan este ID.",
+                "pm.collectionVariables.set('productoId', datos.id);"
+              ],
+              "_lastExecutionId": "38b71ddd-4e6f-4a10-b9c7-05c328274d04"
+            }
+          }
+        ]
+      },
+      {
+        "id": "60cec8b8-9604-4527-a27b-a05ba6fbea7c",
+        "name": "API-03 Consultar producto",
+        "request": {
+          "description": {
+            "content": "Consulta el producto creado en API-02.",
+            "type": "text/plain"
+          },
+          "url": {
+            "path": [
+              "productos",
+              "{{productoId}}"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "method": "GET"
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "7b448736-eabc-45d1-97dd-d6205aff5295",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Código HTTP 200', () => pm.response.to.have.status(200));",
+                "// Límite de 200 ms: la API corre en el mismo equipo y guarda los datos en memoria,",
+                "// sin red ni base de datos. Superarlo indicaría un problema real, no variación normal.",
+                "pm.test('Responde en menos de 200 ms', () => pm.expect(pm.response.responseTime).to.be.below(200));",
+                "pm.test('Devuelve JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                "const datos = pm.response.json();",
+                "pm.test('Tiene solo id, nombre y precio', () => { pm.expect(datos).to.have.all.keys('id', 'nombre', 'precio'); });",
+                "pm.test('El ID coincide con el creado', () => pm.expect(datos.id).to.eql(Number(pm.collectionVariables.get('productoId'))));",
+                "pm.test('Conserva los datos enviados', () => {",
+                "  pm.expect(datos.nombre).to.eql('Lapicero de prueba');",
+                "  pm.expect(datos.precio).to.eql(2500);",
+                "});"
+              ],
+              "_lastExecutionId": "911b82d8-11b0-4606-8640-92cbbf6011e0"
+            }
+          }
+        ]
+      },
+      {
+        "id": "e85971fd-2fb2-4cf8-9d73-07b52a6dd659",
+        "name": "API-04 Actualizar producto",
+        "request": {
+          "description": {
+            "content": "Cambia nombre y precio sin cambiar el ID.",
+            "type": "text/plain"
+          },
+          "url": {
+            "path": [
+              "productos",
+              "{{productoId}}"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "method": "PUT",
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"nombre\": \"Lapicero azul de prueba\",\n  \"precio\": 3200\n}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "12d016ac-3c61-4cbf-979b-15718b8c1bab",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Código HTTP 200', () => pm.response.to.have.status(200));",
+                "// Límite de 200 ms: la API corre en el mismo equipo y guarda los datos en memoria,",
+                "// sin red ni base de datos. Superarlo indicaría un problema real, no variación normal.",
+                "pm.test('Responde en menos de 200 ms', () => pm.expect(pm.response.responseTime).to.be.below(200));",
+                "pm.test('Devuelve JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                "const datos = pm.response.json();",
+                "pm.test('Tiene solo id, nombre y precio', () => { pm.expect(datos).to.have.all.keys('id', 'nombre', 'precio'); });",
+                "pm.test('El ID coincide con el creado', () => pm.expect(datos.id).to.eql(Number(pm.collectionVariables.get('productoId'))));",
+                "pm.test('Los datos cambiaron a los nuevos', () => {",
+                "  pm.expect(datos.nombre).to.eql('Lapicero azul de prueba');",
+                "  pm.expect(datos.precio).to.eql(3200);",
+                "});"
+              ],
+              "_lastExecutionId": "d40aa3d8-a725-4b84-a8de-264d753a645e"
+            }
+          }
+        ]
+      },
+      {
+        "id": "23da8a60-21ba-4a1a-b659-d75ce1445f6f",
+        "name": "API-05 Eliminar producto",
+        "request": {
+          "description": {
+            "content": "Borra el producto creado para dejar la API como estaba.",
+            "type": "text/plain"
+          },
+          "url": {
+            "path": [
+              "productos",
+              "{{productoId}}"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "method": "DELETE"
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "26c91094-11fe-4a45-9281-39284d11a99d",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Código HTTP 200', () => pm.response.to.have.status(200));",
+                "// Límite de 200 ms: la API corre en el mismo equipo y guarda los datos en memoria,",
+                "// sin red ni base de datos. Superarlo indicaría un problema real, no variación normal.",
+                "pm.test('Responde en menos de 200 ms', () => pm.expect(pm.response.responseTime).to.be.below(200));",
+                "pm.test('Devuelve JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                "const datos = pm.response.json();",
+                "pm.test('Solo devuelve el campo eliminado', () => pm.expect(datos).to.have.all.keys('eliminado'));",
+                "pm.test('Eliminado contiene el ID enviado', () => pm.expect(datos.eliminado).to.eql(Number(pm.collectionVariables.get('productoId'))));"
+              ],
+              "_lastExecutionId": "18efd0c3-931f-4307-b3ae-97a86ab29539"
+            }
+          }
+        ]
+      }
+    ],
+    "event": [],
+    "variable": [
+      {
+        "type": "any",
+        "value": "http://127.0.0.1:3035",
+        "key": "baseUrl"
+      },
+      {
+        "type": "any",
+        "value": "",
+        "key": "productoId"
+      }
+    ],
+    "info": {
+      "_postman_id": "7be8ea26-6a09-4c85-88c6-bd582ef84ad4",
+      "name": "ESEIT - API de productos",
+      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+      "description": {
+        "content": "Cinco operaciones en orden sobre la API local. Antes: node api.cjs",
+        "type": "text/plain"
+      }
+    }
+  },
+  "environment": {
+    "id": "bfeaa298-8e47-4f12-8765-53bf50893370",
+    "values": []
+  },
+  "globals": {
+    "id": "3fc2ccd8-205e-4f07-bbfa-4695fb504475",
+    "values": []
+  },
+  "run": {
+    "stats": {
+      "iterations": {
+        "total": 1,
+        "pending": 0,
+        "failed": 0
+      },
+      "items": {
+        "total": 5,
+        "pending": 0,
+        "failed": 0
+      },
+      "scripts": {
+        "total": 5,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequests": {
+        "total": 5,
+        "pending": 0,
+        "failed": 0
+      },
+      "requests": {
+        "total": 5,
+        "pending": 0,
+        "failed": 0
+      },
+      "tests": {
+        "total": 5,
+        "pending": 0,
+        "failed": 0
+      },
+      "assertions": {
+        "total": 29,
+        "pending": 0,
+        "failed": 0
+      },
+      "testScripts": {
+        "total": 5,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequestScripts": {
+        "total": 0,
+        "pending": 0,
+        "failed": 0
+      }
+    },
+    "timings": {
+      "responseAverage": 6.2,
+      "responseMin": 2,
+      "responseMax": 20,
+      "responseSd": 6.939740629158989,
+      "dnsAverage": 0,
+      "dnsMin": 0,
+      "dnsMax": 0,
+      "dnsSd": 0,
+      "firstByteAverage": 0,
+      "firstByteMin": 0,
+      "firstByteMax": 0,
+      "firstByteSd": 0,
+      "started": 1797687993234,
+      "completed": 1797687993689
+    },
+    "executions": [
+      {
+        "cursor": {
+          "position": 0,
+          "iteration": 0,
+          "length": 5,
+          "cycles": 1,
+          "empty": false,
+          "eof": false,
+          "bof": true,
+          "cr": false,
+          "ref": "2d7638c4-14f8-4241-b88c-6bbfc3119505",
+          "httpRequestId": "b0608e42-5c66-4985-a9fc-fceda5d68f90"
+        },
+        "item": {
+          "id": "0feb2b61-2df4-4826-bf7e-f14085bb3bf7",
+          "name": "API-01 Listar productos",
+          "request": {
+            "description": {
+              "content": "Verifica el listado inicial.",
+              "type": "text/plain"
+            },
+            "url": {
+              "path": [
+                "productos"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "07156ba8-e8ee-4e05-98c7-cef20806a9af",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP 200', () => pm.response.to.have.status(200));",
+                  "// Límite de 200 ms: la API corre en el mismo equipo y guarda los datos en memoria,",
+                  "// sin red ni base de datos. Superarlo indicaría un problema real, no variación normal.",
+                  "pm.test('Responde en menos de 200 ms', () => pm.expect(pm.response.responseTime).to.be.below(200));",
+                  "pm.test('Devuelve JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "const datos = pm.response.json();",
+                  "pm.test('Es un arreglo con al menos un producto', () => pm.expect(datos).to.be.an('array').that.is.not.empty);",
+                  "pm.test('Cada producto tiene id, nombre y precio válidos', () => datos.forEach((p) => {",
+                  "  pm.expect(p).to.have.all.keys('id', 'nombre', 'precio');",
+                  "  pm.expect(p.id).to.be.a('number');",
+                  "  pm.expect(p.nombre).to.be.a('string').and.not.empty;",
+                  "  pm.expect(p.precio).to.be.a('number').and.above(0);",
+                  "}));",
+                  "pm.test('Incluye el producto inicial Cuaderno', () => pm.expect(datos.map((p) => p.nombre)).to.include('Cuaderno'));"
+                ],
+                "_lastExecutionId": "940cfc2f-e8cb-4d7d-ac89-90cada2a8a73"
+              }
+            }
+          ]
+        },
+        "request": {
+          "description": {
+            "content": "Verifica el listado inicial.",
+            "type": "text/plain"
+          },
+          "url": {
+            "protocol": "http",
+            "port": "3035",
+            "path": [
+              "productos"
+            ],
+            "host": [
+              "127",
+              "0",
+              "0",
+              "1"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "2a58be1a-abc9-40e3-b091-4adb6c116271",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "127.0.0.1:3035",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "10224722-49a4-40dd-9649-d92ec9d08d7b",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Date",
+              "value": "Sat, 19 Dec 2026 13:46:33 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              91,
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              49,
+              44,
+              34,
+              110,
+              111,
+              109,
+              98,
+              114,
+              101,
+              34,
+              58,
+              34,
+              67,
+              117,
+              97,
+              100,
+              101,
+              114,
+              110,
+              111,
+              34,
+              44,
+              34,
+              112,
+              114,
+              101,
+              99,
+              105,
+              111,
+              34,
+              58,
+              53,
+              48,
+              48,
+              48,
+              125,
+              93
+            ]
+          },
+          "cookie": [],
+          "responseTime": 20,
+          "responseSize": 44
+        },
+        "id": "0feb2b61-2df4-4826-bf7e-f14085bb3bf7",
+        "assertions": [
+          {
+            "assertion": "Código HTTP 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Responde en menos de 200 ms",
+            "skipped": false
+          },
+          {
+            "assertion": "Devuelve JSON",
+            "skipped": false
+          },
+          {
+            "assertion": "Es un arreglo con al menos un producto",
+            "skipped": false
+          },
+          {
+            "assertion": "Cada producto tiene id, nombre y precio válidos",
+            "skipped": false
+          },
+          {
+            "assertion": "Incluye el producto inicial Cuaderno",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "3f3594a8-30d9-47a0-9837-74f3318a6a8e",
+          "length": 5,
+          "cycles": 1,
+          "position": 1,
+          "iteration": 0,
+          "httpRequestId": "e8dfba4a-2aee-4d03-bbc2-e9af4127403d"
+        },
+        "item": {
+          "id": "8a8594a8-19b6-4057-a826-ab8cd6a8a84b",
+          "name": "API-02 Crear producto",
+          "request": {
+            "description": {
+              "content": "Crea un producto ficticio y guarda su ID.",
+              "type": "text/plain"
+            },
+            "url": {
+              "path": [
+                "productos"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Lapicero de prueba\",\n  \"precio\": 2500\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "f91dd3e5-2f9c-4101-993f-446d345813fc",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP 201', () => pm.response.to.have.status(201));",
+                  "// Límite de 200 ms: la API corre en el mismo equipo y guarda los datos en memoria,",
+                  "// sin red ni base de datos. Superarlo indicaría un problema real, no variación normal.",
+                  "pm.test('Responde en menos de 200 ms', () => pm.expect(pm.response.responseTime).to.be.below(200));",
+                  "pm.test('Devuelve JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "const datos = pm.response.json();",
+                  "pm.test('Tiene solo id, nombre y precio', () => { pm.expect(datos).to.have.all.keys('id', 'nombre', 'precio'); });",
+                  "pm.test('Asigna un ID entero positivo', () => {",
+                  "  pm.expect(datos.id % 1).to.eql(0);",
+                  "  pm.expect(datos.id).to.be.above(0);",
+                  "});",
+                  "pm.test('Conserva los datos enviados', () => {",
+                  "  pm.expect(datos.nombre).to.eql('Lapicero de prueba');",
+                  "  pm.expect(datos.precio).to.eql(2500);",
+                  "});",
+                  "// Las tres solicitudes siguientes usan este ID.",
+                  "pm.collectionVariables.set('productoId', datos.id);"
+                ],
+                "_lastExecutionId": "38b71ddd-4e6f-4a10-b9c7-05c328274d04"
+              }
+            }
+          ]
+        },
+        "request": {
+          "description": {
+            "content": "Crea un producto ficticio y guarda su ID.",
+            "type": "text/plain"
+          },
+          "url": {
+            "protocol": "http",
+            "port": "3035",
+            "path": [
+              "productos"
+            ],
+            "host": [
+              "127",
+              "0",
+              "0",
+              "1"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "ba6d69e3-b1d4-4296-91be-5688444fc563",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "127.0.0.1:3035",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "54",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"nombre\": \"Lapicero de prueba\",\n  \"precio\": 2500\n}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": {
+          "id": "ec131d1f-4cba-4e40-a30f-cad8dbffc610",
+          "status": "Created",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Date",
+              "value": "Sat, 19 Dec 2026 13:46:33 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              50,
+              44,
+              34,
+              110,
+              111,
+              109,
+              98,
+              114,
+              101,
+              34,
+              58,
+              34,
+              76,
+              97,
+              112,
+              105,
+              99,
+              101,
+              114,
+              111,
+              32,
+              100,
+              101,
+              32,
+              112,
+              114,
+              117,
+              101,
+              98,
+              97,
+              34,
+              44,
+              34,
+              112,
+              114,
+              101,
+              99,
+              105,
+              111,
+              34,
+              58,
+              50,
+              53,
+              48,
+              48,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 3,
+          "responseSize": 52
+        },
+        "id": "8a8594a8-19b6-4057-a826-ab8cd6a8a84b",
+        "assertions": [
+          {
+            "assertion": "Código HTTP 201",
+            "skipped": false
+          },
+          {
+            "assertion": "Responde en menos de 200 ms",
+            "skipped": false
+          },
+          {
+            "assertion": "Devuelve JSON",
+            "skipped": false
+          },
+          {
+            "assertion": "Tiene solo id, nombre y precio",
+            "skipped": false
+          },
+          {
+            "assertion": "Asigna un ID entero positivo",
+            "skipped": false
+          },
+          {
+            "assertion": "Conserva los datos enviados",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "2412c06b-75a8-4fa7-8ea8-0636060af825",
+          "length": 5,
+          "cycles": 1,
+          "position": 2,
+          "iteration": 0,
+          "httpRequestId": "6a0ff330-31dd-4069-ac97-1ba4d2a5cd0a"
+        },
+        "item": {
+          "id": "60cec8b8-9604-4527-a27b-a05ba6fbea7c",
+          "name": "API-03 Consultar producto",
+          "request": {
+            "description": {
+              "content": "Consulta el producto creado en API-02.",
+              "type": "text/plain"
+            },
+            "url": {
+              "path": [
+                "productos",
+                "{{productoId}}"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "7b448736-eabc-45d1-97dd-d6205aff5295",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP 200', () => pm.response.to.have.status(200));",
+                  "// Límite de 200 ms: la API corre en el mismo equipo y guarda los datos en memoria,",
+                  "// sin red ni base de datos. Superarlo indicaría un problema real, no variación normal.",
+                  "pm.test('Responde en menos de 200 ms', () => pm.expect(pm.response.responseTime).to.be.below(200));",
+                  "pm.test('Devuelve JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "const datos = pm.response.json();",
+                  "pm.test('Tiene solo id, nombre y precio', () => { pm.expect(datos).to.have.all.keys('id', 'nombre', 'precio'); });",
+                  "pm.test('El ID coincide con el creado', () => pm.expect(datos.id).to.eql(Number(pm.collectionVariables.get('productoId'))));",
+                  "pm.test('Conserva los datos enviados', () => {",
+                  "  pm.expect(datos.nombre).to.eql('Lapicero de prueba');",
+                  "  pm.expect(datos.precio).to.eql(2500);",
+                  "});"
+                ],
+                "_lastExecutionId": "911b82d8-11b0-4606-8640-92cbbf6011e0"
+              }
+            }
+          ]
+        },
+        "request": {
+          "description": {
+            "content": "Consulta el producto creado en API-02.",
+            "type": "text/plain"
+          },
+          "url": {
+            "protocol": "http",
+            "port": "3035",
+            "path": [
+              "productos",
+              "2"
+            ],
+            "host": [
+              "127",
+              "0",
+              "0",
+              "1"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "2b72cdbd-af4f-4a3d-8408-f9dcc22a8476",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "127.0.0.1:3035",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "01c0a865-57a0-4f8b-86ee-f36a7b697ef4",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Date",
+              "value": "Sat, 19 Dec 2026 13:46:33 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              50,
+              44,
+              34,
+              110,
+              111,
+              109,
+              98,
+              114,
+              101,
+              34,
+              58,
+              34,
+              76,
+              97,
+              112,
+              105,
+              99,
+              101,
+              114,
+              111,
+              32,
+              100,
+              101,
+              32,
+              112,
+              114,
+              117,
+              101,
+              98,
+              97,
+              34,
+              44,
+              34,
+              112,
+              114,
+              101,
+              99,
+              105,
+              111,
+              34,
+              58,
+              50,
+              53,
+              48,
+              48,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 2,
+          "responseSize": 52
+        },
+        "id": "60cec8b8-9604-4527-a27b-a05ba6fbea7c",
+        "assertions": [
+          {
+            "assertion": "Código HTTP 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Responde en menos de 200 ms",
+            "skipped": false
+          },
+          {
+            "assertion": "Devuelve JSON",
+            "skipped": false
+          },
+          {
+            "assertion": "Tiene solo id, nombre y precio",
+            "skipped": false
+          },
+          {
+            "assertion": "El ID coincide con el creado",
+            "skipped": false
+          },
+          {
+            "assertion": "Conserva los datos enviados",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "11334321-4112-4ebf-85ca-92aa37f2cad0",
+          "length": 5,
+          "cycles": 1,
+          "position": 3,
+          "iteration": 0,
+          "httpRequestId": "ab63b313-a7cd-4b27-ae7f-e8e1b26b0d4f"
+        },
+        "item": {
+          "id": "e85971fd-2fb2-4cf8-9d73-07b52a6dd659",
+          "name": "API-04 Actualizar producto",
+          "request": {
+            "description": {
+              "content": "Cambia nombre y precio sin cambiar el ID.",
+              "type": "text/plain"
+            },
+            "url": {
+              "path": [
+                "productos",
+                "{{productoId}}"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PUT",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Lapicero azul de prueba\",\n  \"precio\": 3200\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "12d016ac-3c61-4cbf-979b-15718b8c1bab",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP 200', () => pm.response.to.have.status(200));",
+                  "// Límite de 200 ms: la API corre en el mismo equipo y guarda los datos en memoria,",
+                  "// sin red ni base de datos. Superarlo indicaría un problema real, no variación normal.",
+                  "pm.test('Responde en menos de 200 ms', () => pm.expect(pm.response.responseTime).to.be.below(200));",
+                  "pm.test('Devuelve JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "const datos = pm.response.json();",
+                  "pm.test('Tiene solo id, nombre y precio', () => { pm.expect(datos).to.have.all.keys('id', 'nombre', 'precio'); });",
+                  "pm.test('El ID coincide con el creado', () => pm.expect(datos.id).to.eql(Number(pm.collectionVariables.get('productoId'))));",
+                  "pm.test('Los datos cambiaron a los nuevos', () => {",
+                  "  pm.expect(datos.nombre).to.eql('Lapicero azul de prueba');",
+                  "  pm.expect(datos.precio).to.eql(3200);",
+                  "});"
+                ],
+                "_lastExecutionId": "d40aa3d8-a725-4b84-a8de-264d753a645e"
+              }
+            }
+          ]
+        },
+        "request": {
+          "description": {
+            "content": "Cambia nombre y precio sin cambiar el ID.",
+            "type": "text/plain"
+          },
+          "url": {
+            "protocol": "http",
+            "port": "3035",
+            "path": [
+              "productos",
+              "2"
+            ],
+            "host": [
+              "127",
+              "0",
+              "0",
+              "1"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "3bb33c34-0c38-4f87-a03c-8a5e7432b0d9",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "127.0.0.1:3035",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "59",
+              "system": true
+            }
+          ],
+          "method": "PUT",
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"nombre\": \"Lapicero azul de prueba\",\n  \"precio\": 3200\n}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": {
+          "id": "7c44afa0-3ee0-4a64-9027-1141748a4d8e",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Date",
+              "value": "Sat, 19 Dec 2026 13:46:33 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              50,
+              44,
+              34,
+              110,
+              111,
+              109,
+              98,
+              114,
+              101,
+              34,
+              58,
+              34,
+              76,
+              97,
+              112,
+              105,
+              99,
+              101,
+              114,
+              111,
+              32,
+              97,
+              122,
+              117,
+              108,
+              32,
+              100,
+              101,
+              32,
+              112,
+              114,
+              117,
+              101,
+              98,
+              97,
+              34,
+              44,
+              34,
+              112,
+              114,
+              101,
+              99,
+              105,
+              111,
+              34,
+              58,
+              51,
+              50,
+              48,
+              48,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 4,
+          "responseSize": 57
+        },
+        "id": "e85971fd-2fb2-4cf8-9d73-07b52a6dd659",
+        "assertions": [
+          {
+            "assertion": "Código HTTP 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Responde en menos de 200 ms",
+            "skipped": false
+          },
+          {
+            "assertion": "Devuelve JSON",
+            "skipped": false
+          },
+          {
+            "assertion": "Tiene solo id, nombre y precio",
+            "skipped": false
+          },
+          {
+            "assertion": "El ID coincide con el creado",
+            "skipped": false
+          },
+          {
+            "assertion": "Los datos cambiaron a los nuevos",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "b49ec18a-c665-4e2e-bd52-a7b49fb4bc97",
+          "length": 5,
+          "cycles": 1,
+          "position": 4,
+          "iteration": 0,
+          "httpRequestId": "3ff61343-c488-4dc6-959b-6fef3af7736d"
+        },
+        "item": {
+          "id": "23da8a60-21ba-4a1a-b659-d75ce1445f6f",
+          "name": "API-05 Eliminar producto",
+          "request": {
+            "description": {
+              "content": "Borra el producto creado para dejar la API como estaba.",
+              "type": "text/plain"
+            },
+            "url": {
+              "path": [
+                "productos",
+                "{{productoId}}"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "method": "DELETE"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "26c91094-11fe-4a45-9281-39284d11a99d",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP 200', () => pm.response.to.have.status(200));",
+                  "// Límite de 200 ms: la API corre en el mismo equipo y guarda los datos en memoria,",
+                  "// sin red ni base de datos. Superarlo indicaría un problema real, no variación normal.",
+                  "pm.test('Responde en menos de 200 ms', () => pm.expect(pm.response.responseTime).to.be.below(200));",
+                  "pm.test('Devuelve JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "const datos = pm.response.json();",
+                  "pm.test('Solo devuelve el campo eliminado', () => pm.expect(datos).to.have.all.keys('eliminado'));",
+                  "pm.test('Eliminado contiene el ID enviado', () => pm.expect(datos.eliminado).to.eql(Number(pm.collectionVariables.get('productoId'))));"
+                ],
+                "_lastExecutionId": "18efd0c3-931f-4307-b3ae-97a86ab29539"
+              }
+            }
+          ]
+        },
+        "request": {
+          "description": {
+            "content": "Borra el producto creado para dejar la API como estaba.",
+            "type": "text/plain"
+          },
+          "url": {
+            "protocol": "http",
+            "port": "3035",
+            "path": [
+              "productos",
+              "2"
+            ],
+            "host": [
+              "127",
+              "0",
+              "0",
+              "1"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "dc1f7a82-d2da-4852-94e4-4a7d0e13edfb",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "127.0.0.1:3035",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "DELETE"
+        },
+        "response": {
+          "id": "9ddfef39-17ca-4b30-a510-61406d65813a",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Date",
+              "value": "Sat, 19 Dec 2026 13:46:33 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              101,
+              108,
+              105,
+              109,
+              105,
+              110,
+              97,
+              100,
+              111,
+              34,
+              58,
+              50,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 2,
+          "responseSize": 15
+        },
+        "id": "23da8a60-21ba-4a1a-b659-d75ce1445f6f",
+        "assertions": [
+          {
+            "assertion": "Código HTTP 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Responde en menos de 200 ms",
+            "skipped": false
+          },
+          {
+            "assertion": "Devuelve JSON",
+            "skipped": false
+          },
+          {
+            "assertion": "Solo devuelve el campo eliminado",
+            "skipped": false
+          },
+          {
+            "assertion": "Eliminado contiene el ID enviado",
+            "skipped": false
+          }
+        ]
+      }
+    ],
+    "transfers": {
+      "responseTotal": 220
+    },
+    "failures": [],
+    "error": null
+  }
+}

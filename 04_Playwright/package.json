@@ -1,0 +1,20 @@
+{
+  "name": "proyecto-qa-academybugs",
+  "version": "1.0.0",
+  "description": "Proyecto final de QA: AcademyBugs",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report",
+    "evidencias": "node scripts/evidencias.js",
+    "postman": "newman run ../05_Postman/ESEIT_API_productos.postman_collection.json"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "newman": "^6.2.3"
+  }
+}

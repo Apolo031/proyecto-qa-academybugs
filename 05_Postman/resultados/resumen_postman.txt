@@ -1,0 +1,67 @@
+newman
+
+ESEIT - API de productos
+
+→ API-01 Listar productos
+  GET http://127.0.0.1:3035/productos [200 OK, 222B, 20ms]
+  √  Código HTTP 200
+  √  Responde en menos de 200 ms
+  √  Devuelve JSON
+  √  Es un arreglo con al menos un producto
+  √  Cada producto tiene id, nombre y precio válidos
+  √  Incluye el producto inicial Cuaderno
+
+→ API-02 Crear producto
+  POST http://127.0.0.1:3035/productos [201 Created, 235B, 3ms]
+  √  Código HTTP 201
+  √  Responde en menos de 200 ms
+  √  Devuelve JSON
+  √  Tiene solo id, nombre y precio
+  √  Asigna un ID entero positivo
+  √  Conserva los datos enviados
+
+→ API-03 Consultar producto
+  GET http://127.0.0.1:3035/productos/2 [200 OK, 230B, 2ms]
+  √  Código HTTP 200
+  √  Responde en menos de 200 ms
+  √  Devuelve JSON
+  √  Tiene solo id, nombre y precio
+  √  El ID coincide con el creado
+  √  Conserva los datos enviados
+
+→ API-04 Actualizar producto
+  PUT http://127.0.0.1:3035/productos/2 [200 OK, 235B, 4ms]
+  √  Código HTTP 200
+  √  Responde en menos de 200 ms
+  √  Devuelve JSON
+  √  Tiene solo id, nombre y precio
+  √  El ID coincide con el creado
+  √  Los datos cambiaron a los nuevos
+
+→ API-05 Eliminar producto
+  DELETE http://127.0.0.1:3035/productos/2 [200 OK, 193B, 2ms]
+  √  Código HTTP 200
+  √  Responde en menos de 200 ms
+  √  Devuelve JSON
+  √  Solo devuelve el campo eliminado
+  √  Eliminado contiene el ID enviado
+
+┌─────────────────────────┬─────────────────┬─────────────────┐
+│                         │        executed │          failed │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              iterations │               1 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│                requests │               5 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│            test-scripts │               5 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│      prerequest-scripts │               0 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              assertions │              29 │               0 │
+├─────────────────────────┴─────────────────┴─────────────────┤
+│ total run duration: 455ms                                   │
+├─────────────────────────────────────────────────────────────┤
+│ total data received: 220B (approx)                          │
+├─────────────────────────────────────────────────────────────┤
+│ average response time: 6ms [min: 2ms, max: 20ms, s.d.: 6ms] │
+└─────────────────────────────────────────────────────────────┘
